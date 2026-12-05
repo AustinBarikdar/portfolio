@@ -1,12 +1,20 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode, type SVGProps } from "react"
 import { ArrowUpRight, FolderGit2, Globe, GraduationCap, Home, Mail, Trophy, User } from "lucide-react"
 
+import { MotionConfig } from "motion/react"
+
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
+import { AuroraText } from "@/components/ui/aurora-text"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { BorderBeam } from "@/components/ui/border-beam"
 import { Dock, DockIcon } from "@/components/ui/dock"
 import { MagicCard } from "@/components/ui/magic-card"
 import { Marquee } from "@/components/ui/marquee"
+import { Meteors } from "@/components/ui/meteors"
+import { ScrollProgress } from "@/components/ui/scroll-progress"
+import { ShineBorder } from "@/components/ui/shine-border"
+import { TextAnimate } from "@/components/ui/text-animate"
 import { now, profile, projects as curated, skills, type Project } from "@/content"
 
 // three.js is the heavy part of the bundle; load it after first paint.
@@ -28,8 +36,17 @@ function Section({ id, label, title, children }: { id: string; label: string; ti
     <section id={id} className="mx-auto w-full max-w-6xl scroll-mt-16 px-6 py-24 sm:py-32">
       <BlurFade inView>
         <p className="font-mono text-xs tracking-widest text-neutral-500 uppercase">{label}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">{title}</h2>
       </BlurFade>
+      <TextAnimate
+        as="h2"
+        by="word"
+        animation="blurInUp"
+        startOnView
+        once
+        className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl"
+      >
+        {title}
+      </TextAnimate>
       <div className="mt-12">{children}</div>
     </section>
   )
@@ -69,7 +86,10 @@ export default function App() {
   const allSkills = Object.values(skills).flat()
 
   return (
+    // reducedMotion="user": motion's transforms are skipped for people who ask the OS for less motion.
+    <MotionConfig reducedMotion="user">
     <main className="relative overflow-x-clip pb-28">
+      <ScrollProgress className="h-0.5 from-[#a78bfa] via-[#818cf8] to-[#38bdf8]" />
       {/* Hero */}
       <section id="top" className="relative flex min-h-svh items-center">
         <div className="pointer-events-none absolute inset-0 opacity-40 lg:opacity-100" aria-hidden="true">
@@ -89,13 +109,16 @@ export default function App() {
               <AnimatedShinyText className="text-neutral-400">{profile.status}</AnimatedShinyText>
             </a>
           </BlurFade>
-          <BlurFade delay={0.2}>
-            <h1 className="mt-8 text-6xl leading-[0.95] font-semibold tracking-tighter text-white sm:text-8xl lg:text-9xl">
+          <h1 className="mt-8 text-6xl leading-[0.95] font-semibold tracking-tighter text-white sm:text-8xl lg:text-9xl">
+            <TextAnimate as="span" by="character" animation="blurInUp" delay={0.2} duration={0.5} className="block">
               Austin
-              <br />
-              Barikdar
-            </h1>
-          </BlurFade>
+            </TextAnimate>
+            <BlurFade delay={0.6} duration={0.8}>
+              <AuroraText colors={["#ffffff", "#a78bfa", "#38bdf8", "#ffffff"]} speed={0.8}>
+                Barikdar
+              </AuroraText>
+            </BlurFade>
+          </h1>
           <BlurFade delay={0.3}>
             <p className="mt-6 font-mono text-sm text-neutral-400">
               {profile.role} · {profile.degree} @ {profile.school} ’28
@@ -139,7 +162,12 @@ export default function App() {
       <Section id="projects" label="01 — Work" title="Things I've built">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
           {projects.map((p, i) => (
-            <BlurFade key={p.name} inView delay={0.05 * i} className={spans[i % spans.length]}>
+            <BlurFade
+              key={p.name}
+              inView
+              delay={0.05 * i}
+              className={`relative rounded-2xl transition-transform duration-300 hover:-translate-y-1.5 ${spans[i % spans.length]}`}
+            >
               <MagicCard className="h-full rounded-2xl" gradientFrom="#a78bfa" gradientTo="#38bdf8" gradientColor="#171717">
                 <article className="flex h-full flex-col p-6 sm:p-8">
                   {p.award && (
@@ -166,6 +194,7 @@ export default function App() {
                   </div>
                 </article>
               </MagicCard>
+              {p.featured && <ShineBorder className="z-50" shineColor={["#a78bfa", "#38bdf8"]} duration={10} />}
             </BlurFade>
           ))}
         </div>
@@ -222,6 +251,11 @@ export default function App() {
       </Section>
 
       {/* Contact */}
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 mask-[radial-gradient(60%_60%_at_50%_45%,black,transparent)]" aria-hidden="true">
+          <AnimatedGridPattern numSquares={24} maxOpacity={0.12} duration={3} className="fill-white/20 stroke-white/10" />
+          <Meteors number={12} />
+        </div>
       <Section id="contact" label="03 — Contact" title="Let's build something">
         <BlurFade inView>
           <p className="max-w-xl text-lg text-neutral-400">
@@ -253,6 +287,7 @@ export default function App() {
           </span>
         </footer>
       </Section>
+      </div>
 
       {/* Dock nav */}
       <nav aria-label="Primary" className="fixed inset-x-0 bottom-5 z-50 flex justify-center">
@@ -280,5 +315,6 @@ export default function App() {
         </Dock>
       </nav>
     </main>
+    </MotionConfig>
   )
 }

@@ -10,7 +10,7 @@ const MODEL = '/models/solar-system.glb'
 const ORBITS = { Mercury: 0.56, Venus: 0.76, Earth: 0.98, Mars: 1.2, Jupiter: 1.56, Saturn: 1.94, Uranus: 2.24, Neptune: 2.5 }
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
-const STAR_COUNT = 1200
+const STAR_COUNT = 600 // per layer; two layers fade against each other so the sky twinkles
 const VIOLET = '#a78bfa'
 const SKY = '#38bdf8'
 const { damp } = THREE.MathUtils
@@ -112,10 +112,13 @@ function SolarSystem({ reduced }: { reduced: boolean }) {
       mat.emissiveIntensity = 2.2
     }
   }, [parts])
+  const grow = useRef<THREE.Group>(null)
   const glow = useMemo(buildGlow, [])
   useEffect(() => () => glow.dispose(), [glow])
   useFrame((_, delta) => {
     if (reduced) return
+    // Swell up from nothing once the model has loaded.
+    grow.current?.scale.setScalar(damp(grow.current.scale.x, 1, 2.2, delta))
     parts.sun?.rotateY(delta * 0.05)
     for (const { pivot, planet, speed } of parts.orbits) {
       pivot?.rotateY(delta * speed)
@@ -123,7 +126,7 @@ function SolarSystem({ reduced }: { reduced: boolean }) {
     }
   })
   return (
-    <>
+    <group ref={grow} scale={reduced ? 1 : 0.001}>
       <primitive object={scene} />
       {/* Wide bloom, then a thin horizontal streak across it, like glare in a camera lens. */}
       <sprite scale={5.6}>
@@ -134,7 +137,7 @@ function SolarSystem({ reduced }: { reduced: boolean }) {
       </sprite>
       {/* The sun is the light source. decay=0 keeps the outer planets as bright as the inner ones. */}
       <pointLight color="#fff1e0" intensity={2.6} decay={0} />
-    </>
+    </group>
   )
 }
 
@@ -144,11 +147,11 @@ function SceneContents({ reduced }: { reduced: boolean }) {
 
   const rig = useRef<THREE.Group>(null)
   const spin = useRef<THREE.Group>(null)
-  const stars = useRef<THREE.Points>(null)
+  const stars = useRef<THREE.Group>(null)
   const pointer = useRef({ x: 0, y: 0 })
 
   const geo = useMemo(() => {
-    return { stars: buildStars() }
+    return { stars: buildStars(), stars2: buildStars() }
   }, [])
 
   useEffect(
@@ -192,22 +195,23 @@ function SceneContents({ reduced }: { reduced: boolean }) {
     s.rotation.x = damp(s.rotation.x, py * 0.03, 2, delta)
     s.position.x = damp(s.position.x, -px * 0.3, 2, delta)
     s.position.y = damp(s.position.y, scroll * 0.6, 2, delta)
+    s.children.forEach((layer, i) => {
+      const mat = (layer as THREE.Points).material as THREE.PointsMaterial
+      mat.opacity = 0.55 + 0.3 * Math.sin(state.clock.elapsedTime * 0.9 + i * Math.PI)
+    })
   })
 
   return (
     <>
       <Environment intensity={0.12} />
 
-      <points ref={stars} geometry={geo.stars}>
-        <pointsMaterial
-          size={0.04}
-          sizeAttenuation
-          vertexColors
-          transparent
-          opacity={0.6}
-          depthWrite={false}
-        />
-      </points>
+      <group ref={stars}>
+        {[geo.stars, geo.stars2].map((g, i) => (
+          <points key={i} geometry={g}>
+            <pointsMaterial size={0.04} sizeAttenuation vertexColors transparent opacity={0.6} depthWrite={false} />
+          </points>
+        ))}
+      </group>
 
       <group ref={rig} position={[baseX, baseY, 0]} scale={scale}>
         <group ref={spin} rotation={[0.5, 0, -0.18]}>
