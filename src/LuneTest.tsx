@@ -173,7 +173,7 @@ function Ticks({ items }: { items: [string, ReactNode][] }) {
 const flow = [
   ["Build", "Rojo builds your project with the test runtime and specs injected. Your own project file is untouched."],
   ["Try in Lune", "Server and shared specs run as a simulated server, client specs as a simulated client."],
-  ["Fall back", "A spec with any failure is rerun in Studio (or the cloud). That result is final, so Lune can't cause a false failure."],
+  ["Fall back", "A spec with any failure is rerun in Studio (or the cloud). That result is final, so Lune can't cause a false failure. The --why flag prints what sent each one there."],
   ["Remember", "Specs that needed Studio skip the Lune attempt next time. Editing a spec retries it."],
 ]
 
@@ -181,6 +181,7 @@ const nav = [
   ["#modes", "Test kinds"],
   ["#write", "Writing tests"],
   ["#network", "Network"],
+  ["#datastores", "DataStores"],
   ["#ci", "CI/CD"],
   ["#agents", "AI agents"],
 ]
@@ -207,6 +208,9 @@ export default function LuneTest() {
                   {label}
                 </a>
               ))}
+              <a href="/lunetest/docs" className="text-white transition-colors hover:text-[#f4e9c1]">
+                Docs
+              </a>
             </div>
             <a href={REPO} {...ext} className="ml-auto rounded-full border border-white/15 px-3.5 py-1.5 text-white transition-colors hover:bg-white/10 md:ml-0">
               GitHub
@@ -315,7 +319,7 @@ export default function LuneTest() {
 
         <Section
           title="Lune first, Studio only when needed"
-          sub="Many specs written for Studio pass in Lune too, so every e2e spec is tried there first. Studio opens only for the ones that need it."
+          sub="Many specs written for Studio pass in Lune too, so every e2e spec is tried there first. LuneTest fills in the parts of the engine that are plain bookkeeping, such as a player with a PlayerGui and Backpack, BindableEvents, TweenInfo and place ids, each checked against real Studio. Physics, input and layout are left to Studio, which opens only for the specs that need it."
         >
           <ol className="relative grid gap-4 md:grid-cols-4">
             {flow.map(([head, body], i) => (
@@ -377,6 +381,32 @@ export default function LuneTest() {
                 ["Handler errors fail the test.", "An error inside a remote handler isn't lost."],
                 ["Spy on traffic.", <><C>network.spy(remote)</C> records everything sent through a remote.</>],
                 ["Remotes from a table.", "Declare your remotes in the config and they exist in every test."],
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section
+          id="datastores"
+          title="Test saved data with a table"
+          sub={
+            <>
+              <C>LuneTest.datastores</C> swaps DataStoreService for in-memory stores inside Lune. Hand it the data a player
+              already has, run your code, and check what was saved. No Studio, no published place.
+            </>
+          }
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-2">
+            <BlurFade inView>
+              <Code html={code.datastores} />
+            </BlurFade>
+            <Ticks
+              items={[
+                ["Fill it with a table.", <><C>datastores.use(seed)</C> takes store name → key → value.</>],
+                ["Read it back as a table.", "It returns the live contents, so you assert on what your code saved."],
+                ["Honest where it matters.", "Values are copied in and out, and saving an Instance or a function throws."],
+                ["The usual calls.", <><C>GetAsync</C>, <C>SetAsync</C>, <C>UpdateAsync</C>, <C>IncrementAsync</C> and <C>RemoveAsync</C>.</>],
+                ["Off until you ask.", <>Without <C>use()</C>, DataStores refuse like an unpublished place, so ProfileStore keeps its own mock mode.</>],
               ]}
             />
           </div>
@@ -507,7 +537,11 @@ export default function LuneTest() {
               />
             </div>
             <p className="mt-4 text-sm text-neutral-500">
-              The full reference (config, matchers, troubleshooting) is in the <A href={`${REPO}#readme`}>README</A>.
+              The full reference (config, matchers, troubleshooting) is in the{" "}
+              <a href="/lunetest/docs" className="text-[#9db4ff] underline-offset-4 hover:underline">
+                documentation
+              </a>
+              .
             </p>
           </BlurFade>
         </Section>

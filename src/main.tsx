@@ -3,16 +3,19 @@ import { createRoot } from "react-dom/client"
 import App from "./App"
 import "./index.css"
 
-// ponytail: two pages, so the "router" is one path check (vercel.json rewrites /lunetest to index.html).
-// Add a real router if a third page shows up.
-const LuneTest = lazy(() => import("./LuneTest"))
-const isLuneTest = location.pathname.replace(/\/+$/, "") === "/lunetest"
+// ponytail: three pages, so the "router" is a path lookup (vercel.json rewrites these paths to
+// index.html). Add a real router when pages need params or nesting.
+const pages: Record<string, ReturnType<typeof lazy>> = {
+  "/lunetest": lazy(() => import("./LuneTest")),
+  "/lunetest/docs": lazy(() => import("./LuneTestDocs")),
+}
+const Page = pages[location.pathname.replace(/\/+$/, "")]
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {isLuneTest ? (
+    {Page ? (
       <Suspense fallback={null}>
-        <LuneTest />
+        <Page />
       </Suspense>
     ) : (
       <App />
