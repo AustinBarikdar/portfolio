@@ -30,6 +30,8 @@ function GithubIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 const ext = { target: "_blank", rel: "noreferrer" }
+// Pages on this site (e.g. /lunetest) open in the same tab.
+const linkProps = (href: string) => (href.startsWith("/") ? {} : ext)
 
 function Section({ id, label, title, children }: { id: string; label: string; title: string; children: ReactNode }) {
   return (
@@ -170,6 +172,23 @@ export default function App() {
             >
               <MagicCard className="h-full rounded-2xl" gradientFrom="#a78bfa" gradientTo="#38bdf8" gradientColor="#171717">
                 <article className="flex h-full flex-col p-6 sm:p-8">
+                  {p.preview && (
+                    <a
+                      href={p.site ?? p.repo}
+                      {...linkProps(p.site ?? p.repo)}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="relative -mx-6 -mt-6 mb-6 block h-52 overflow-hidden rounded-t-2xl sm:-mx-8 sm:-mt-8 sm:h-64"
+                    >
+                      <img
+                        src={p.preview}
+                        alt=""
+                        loading="lazy"
+                        className="size-full object-cover object-top opacity-80 transition duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black to-transparent" />
+                    </a>
+                  )}
                   {p.award && (
                     <p className="mb-4 inline-flex items-start gap-2 text-xs text-amber-300">
                       <Trophy className="mt-px size-3.5 shrink-0" /> {p.award}
@@ -187,7 +206,7 @@ export default function App() {
                       <GithubIcon className="size-4" /> Source <ArrowUpRight className="size-3.5" />
                     </a>
                     {p.site && (
-                      <a href={p.site} {...ext} className="inline-flex items-center gap-1.5 text-white hover:underline">
+                      <a href={p.site} {...linkProps(p.site)} className="inline-flex items-center gap-1.5 text-white hover:underline">
                         <Globe className="size-4" /> Website <ArrowUpRight className="size-3.5" />
                       </a>
                     )}

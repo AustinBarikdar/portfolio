@@ -79,3 +79,12 @@ body { @apply bg-black font-sans text-neutral-200 antialiased; }
   .animate-marquee, .animate-marquee-vertical, .animate-aurora { animation: none; }
   .animate-meteor { display: none; }
 }
+/* Syntax colours for the pre-highlighted samples in src/lunetest-code.ts */
+.lt-code .k { color: #c4a7ff; }
+.lt-code .s { color: #a5e3a0; }
+.lt-code .f { color: #9db4ff; }
+.lt-code .c, .lt-code .dim { color: #737373; }
+.lt-code .p { color: #a3a3a3; }
+.lt-code .hl { color: #f4e9c1; }
+.lt-code .ok { color: #4ade80; font-weight: 700; }
+.lt-code .no { color: #f87171; font-weight: 700; }

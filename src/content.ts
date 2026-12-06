@@ -21,6 +21,7 @@ export type Project = {
   stack: string[]
   repo: string
   site?: string
+  preview?: string // screenshot in public/previews, shown at the top of the card
   award?: string
   featured?: boolean
 }
@@ -32,6 +33,7 @@ export const projects: Project[] = [
       "A desktop IDE where teams of Claude Code and Codex agents work side by side. A planner agent splits a job into tasks and hands them to coder agents through a local MCP server I wrote — 10 tools for delegation, messaging and shared memory. Every change is explained line by line on the code itself.",
     stack: ["TypeScript", "React", "Electron", "MCP", "LSP"],
     repo: "https://github.com/AustinBarikdar/LunaIDE",
+    preview: "/previews/lunaide.webp",
     featured: true,
   },
   {
@@ -40,7 +42,8 @@ export const projects: Project[] = [
       "Open-source testing framework for Roblox games, published on Wally. Runs ~6,000 unit tests in ~0.2s from one terminal command without opening Studio; a hybrid runner sends only engine-dependent tests to a background Studio session.",
     stack: ["Luau", "Lune", "GitHub Actions", "Open Cloud"],
     repo: "https://github.com/AustinBarikdar/LuneTest",
-    site: "https://austinbarikdar.github.io/LuneTest/",
+    site: "/lunetest",
+    preview: "/previews/lunetest.png",
     featured: true,
   },
   {
@@ -72,6 +75,7 @@ export const projects: Project[] = [
       "Sell the models running on your own computer. One API for buyers, verified sellers, per-token payouts.",
     stack: ["JavaScript", "TypeScript", "Python"],
     repo: "https://github.com/shinhajun/moonlight",
+    preview: "/previews/moonlight.jpg",
   },
   {
     name: "CodeGuardian",
