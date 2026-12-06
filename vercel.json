@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/lunaide", "destination": "/index.html" },
     { "source": "/lunetest", "destination": "/index.html" },
     { "source": "/lunetest/docs", "destination": "/index.html" }
   ]

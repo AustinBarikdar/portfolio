@@ -3,9 +3,10 @@ import { createRoot } from "react-dom/client"
 import App from "./App"
 import "./index.css"
 
-// ponytail: three pages, so the "router" is a path lookup (vercel.json rewrites these paths to
+// ponytail: four pages, so the "router" is a path lookup (vercel.json rewrites these paths to
 // index.html). Add a real router when pages need params or nesting.
 const pages: Record<string, ReturnType<typeof lazy>> = {
+  "/lunaide": lazy(() => import("./LunaIDE")),
   "/lunetest": lazy(() => import("./LuneTest")),
   "/lunetest/docs": lazy(() => import("./LuneTestDocs")),
 }

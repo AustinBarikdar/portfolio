@@ -33,6 +33,7 @@ export const projects: Project[] = [
       "A desktop IDE where teams of Claude Code and Codex agents work side by side. A planner agent splits a job into tasks and hands them to coder agents through a local MCP server I wrote — 10 tools for delegation, messaging and shared memory. Every change is explained line by line on the code itself.",
     stack: ["TypeScript", "React", "Electron", "MCP", "LSP"],
     repo: "https://github.com/AustinBarikdar/LunaIDE",
+    site: "/lunaide",
     preview: "/previews/lunaide.webp",
     featured: true,
   },
